@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selector de materias — Paris Dauphine 2025/2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f4f0;color:#1a1a18;padding:1.5rem 1rem;min-height:100vh}
+.container{max-width:900px;margin:0 auto}
+h1{font-size:20px;font-weight:700;margin-bottom:3px}
+.subtitle{font-size:12px;color:#6b6a66;margin-bottom:1rem}
+
+/* top bar */
+.topbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.topbar input{flex:1;min-width:180px;height:34px;padding:0 12px;font-size:13px;border:1px solid #d0cfc7;border-radius:8px;background:#fff;outline:none}
+.topbar input:focus{border-color:#888}
+.filter-btns{display:flex;gap:5px;flex-wrap:wrap}
+.fb{height:30px;padding:0 10px;font-size:12px;font-weight:600;border:1.5px solid transparent;border-radius:99px;cursor:pointer;transition:all .15s;background:#fff}
+.fb.active{opacity:1}
+.fb-all{border-color:#888;color:#444}                              .fb-all.active{background:#444;color:#fff}
+.fb-sirve{border-color:#16a34a;color:#16a34a}                     .fb-sirve.active{background:#16a34a;color:#fff}
+.fb-puede{border-color:#0284c7;color:#0284c7}                     .fb-puede.active{background:#0284c7;color:#fff}
+.fb-chequear{border-color:#d97706;color:#d97706}                   .fb-chequear.active{background:#d97706;color:#fff}
+.fb-descartar{border-color:#dc2626;color:#dc2626}                  .fb-descartar.active{background:#dc2626;color:#fff}
+.fb-sin{border-color:#b4b2a9;color:#888}                           .fb-sin.active{background:#b4b2a9;color:#fff}
+.export-btn{height:30px;padding:0 12px;font-size:12px;font-weight:600;border:1px solid #d0cfc7;border-radius:8px;background:#fff;cursor:pointer;margin-left:auto}
+.export-btn:hover{background:#f0efe9}
+
+/* stats bar */
+.statsbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.stat{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
+.st-sirve{background:#dcfce7;color:#16a34a}
+.st-puede{background:#e0f2fe;color:#0284c7}
+.st-chequear{background:#fef3c7;color:#d97706}
+.st-descartar{background:#fee2e2;color:#dc2626}
+.st-sin{background:#f0efe9;color:#888}
+
+/* carrera */
+.carrera-node{margin-bottom:8px;border:1px solid #dddcd4;border-radius:12px;overflow:hidden;background:#fff}
+.carrera-header{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;background:#faf9f6;user-select:none}
+.carrera-header:hover{background:#f0efe9}
+.chev{font-size:10px;color:#888;transition:transform .2s;flex-shrink:0}
+.chev.open{transform:rotate(90deg)}
+.cdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.cname{font-size:13px;font-weight:700;flex:1}
+.ccount{font-size:11px;color:#888;white-space:nowrap}
+.cbody{display:none}
+.cbody.open{display:block}
+
+/* sem */
+.sem-node{margin:6px 12px 0}
+.sem-header{display:flex;align-items:center;gap:6px;padding:5px 10px;cursor:pointer;border-radius:8px;border:1px solid #e8e7e0;background:#faf9f6;user-select:none}
+.sem-header:hover{background:#f0efe9}
+.sname{font-size:12px;font-weight:700;flex:1}
+.sbadge{font-size:10px;padding:1px 6px;border-radius:99px;font-weight:700}
+.s5b{background:#E6F1FB;color:#185FA5}
+.s6b{background:#EEEDFE;color:#534AB7}
+.sem-body{display:none;margin-bottom:4px}
+.sem-body.open{display:block}
+
+/* materia row */
+.mat-row{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 20px;border-bottom:1px solid #f0efe9;transition:background .1s}
+.mat-row:last-child{border-bottom:none}
+.mat-row:hover{background:#faf9f6}
+.mat-name{flex:1;font-size:12px;line-height:1.4;color:#1a1a18}
+.mat-meta{font-size:10px;color:#b4b2a9;white-space:nowrap}
+
+/* status selector */
+.status-sel{display:flex;gap:3px;flex-shrink:0}
+.ss-btn{width:22px;height:22px;border-radius:50%;border:1.5px solid transparent;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;transition:all .12s;background:#f0efe9;color:#888}
+.ss-btn:hover{transform:scale(1.15)}
+.ss-btn.active-sirve   {background:#16a34a;border-color:#16a34a;color:#fff}
+.ss-btn.active-puede   {background:#0284c7;border-color:#0284c7;color:#fff}
+.ss-btn.active-chequear{background:#d97706;border-color:#d97706;color:#fff}
+.ss-btn.active-descartar{background:#dc2626;border-color:#dc2626;color:#fff}
+
+/* tipo badge */
+.tbadge{font-size:10px;padding:1px 5px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.tb-obl{background:#EAF3DE;color:#3B6D11}
+.tb-opt{background:#FAEEDA;color:#854F0B}
+
+/* hidden */
+.hidden{display:none!important}
+
+footer{text-align:center;margin-top:1.5rem;font-size:11px;color:#b4b2a9}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Selector de materias — Paris Dauphine 2025/2026</h1>
+  <div class="subtitle">Marcá cada materia según tu interés. Se guarda automáticamente en el navegador.</div>
+
+  <div class="topbar">
+    <input id="search" type="text" placeholder="🔍  Buscar materia..." oninput="render()">
+    <div class="filter-btns">
+      <button class="fb fb-all active" onclick="setFilter('all',this)">Todas</button>
+      <button class="fb fb-sirve"    onclick="setFilter('sirve',this)">✅ Sirve</button>
+      <button class="fb fb-puede"   onclick="setFilter('puede',this)">🔵 Puede servir</button>
+      <button class="fb fb-chequear" onclick="setFilter('chequear',this)">🟡 Chequear</button>
+      <button class="fb fb-descartar" onclick="setFilter('descartar',this)">❌ Descartar</button>
+      <button class="fb fb-sin"      onclick="setFilter('sin',this)">— Sin marcar</button>
+    </div>
+    <button class="export-btn" onclick="exportCSV()">⬇ Exportar CSV</button>
+  </div>
+
+  <div class="statsbar" id="statsbar"></div>
+  <div id="tree"></div>
+  <footer>Paris Dauphine-PSL · 2025/2026 · Estado guardado localmente</footer>
+</div>
+
+<script>
+const STATUS_LABELS = {sirve:'Sirve', puede:'Puede servir', chequear:'Chequear', descartar:'Descartar'};
+const STATUS_ICONS  = {sirve:'✅', puede:'🔵', chequear:'🟡', descartar:'❌'};
+
+const CARRERAS = [
+  {id:'EIF',name:'Économie et ingénierie financière — L3',color:'#185FA5',materias:[
+    {s:'S5',t:'Obligatoria',n:'Informatique appliquée à la finance (VBA 1)',ects:6,h:36},
+    {s:'S5',t:'Obligatoria',n:"Mathématiques appliquées pour l'économiste",ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Produits et marchés financiers',ects:6,h:54},
+    {s:'S5',t:'Obligatoria',n:'Comptabilité approfondie',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Statistiques',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Microéconomie',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Analyse technique',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Assurances',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Informatique appliquée à la finance (VBA 2/Python)',ects:4,h:18},
+    {s:'S6',t:'Obligatoria',n:'Gestion de portefeuille',ects:6,h:54},
+    {s:'S6',t:'Obligatoria',n:'Outils mathématiques à la finance',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Économie industrielle',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Macroéconomie',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Econométrie',ects:4,h:36},
+  ]},
+  {id:'EID',name:'Économie internationale et développement — L3',color:'#0F6E56',materias:[
+    {s:'S5',t:'Obligatoria',n:'Économie internationale I',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Économie du développement',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Economie industrielle européenne',ects:4,h:18},
+    {s:'S5',t:'Obligatoria',n:'Histoire comparée du développement',ects:4,h:18},
+    {s:'S5',t:'Obligatoria',n:'Histoire de la macroéconomie',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Microéconomie',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Statistiques',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Comptabilité approfondie',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:"Initiation au logiciel R pour l'économie",ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Economie internationale appliquée',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Econométrie',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Macroéconomie',ects:4,h:36},
+    {s:'S6',t:'Opcional',n:'Economie publique',ects:4,h:36},
+    {s:'S6',t:'Opcional',n:'Espagnol',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Régulation des marchés au niveau européen',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Economic growth theory',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Application macroéconomique sous R',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Economie du crime / Corruption',ects:2,h:21},
+    {s:'S6',t:'Opcional',n:'Sociologie des pratiques de gestion',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Development Economics',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:"Traitement de textes et d'images avec R",ects:2,h:18},
+  ]},
+  {id:'CCA',name:'Comptabilité, Contrôle, Audit — L3',color:'#854F0B',materias:[
+    {s:'S5',t:'Obligatoria',n:'Comptabilité et information financière',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Contrôle et pilotage des organisations',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Analyse financière',ects:5,h:36},
+    {s:'S5',t:'Obligatoria',n:'Droit fiscal I',ects:4,h:30},
+    {s:'S5',t:'Obligatoria',n:'Droit du travail',ects:2,h:27},
+    {s:'S5',t:'Obligatoria',n:'Droit économique',ects:3,h:27},
+    {s:'S5',t:'Obligatoria',n:'Mathématiques financières',ects:3,h:18},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Management Scientifique et Aide à la Décision',ects:3,h:27},
+    {s:'S6',t:'Obligatoria',n:"Management des systèmes d'information",ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Droit fiscal II',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Droit du travail',ects:3,h:30},
+    {s:'S6',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Comptabilité internationale',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Comptabilité approfondie',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Droit des sociétés',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Comportement professionnel',ects:2,h:27},
+  ]},
+  {id:'MGO',name:'Management et gestion des organisations — L3',color:'#993556',materias:[
+    {s:'S5',t:'Obligatoria',n:'Comptabilité et information financière',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Contrôle et pilotage des organisations',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:"Finance d'entreprise",ects:6,h:54},
+    {s:'S5',t:'Obligatoria',n:'Gestion des Ressources Humaines',ects:4,h:27},
+    {s:'S5',t:'Obligatoria',n:'Marketing',ects:6,h:36},
+    {s:'S5',t:'Obligatoria',n:'Fondamentaux de la stratégie',ects:4,h:27},
+    {s:'S5',t:'Obligatoria',n:'Fiscalité',ects:3,h:27},
+    {s:'S5',t:'Obligatoria',n:'Droit du travail',ects:2,h:27},
+    {s:'S5',t:'Obligatoria',n:'Sociologie : Normes, pouvoir, organisation',ects:3,h:27},
+    {s:'S5',t:'Obligatoria',n:'Statistiques appliquées à la gestion',ects:3,h:27},
+    {s:'S5',t:'Obligatoria',n:'Management Scientifique et Aide à la Décision',ects:3,h:27},
+    {s:'S5',t:'Obligatoria',n:'Pré-professionnalisation',ects:3,h:6},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S5',t:'Opcional',n:'Espagnol',ects:3,h:18},
+    {s:'S5',t:'Opcional',n:'Mathématiques financières',ects:3,h:18},
+    {s:'S5',t:'Opcional',n:'Lean Start Up',ects:3,h:18},
+    {s:'S5',t:'Opcional',n:'Data and business insights',ects:3,h:18},
+    {s:'S5',t:'Opcional',n:'Gestion publique',ects:3,h:18},
+    {s:'S5',t:'Opcional',n:'Comportement organisationnel',ects:3,h:18},
+    {s:'S5',t:'Opcional',n:'Power BI',ects:3,h:18},
+    {s:'S6',t:'Obligatoria',n:'Droit économique',ects:2,h:27},
+    {s:'S6',t:'Obligatoria',n:'Aspects économiques de la mondialisation',ects:3,h:27},
+    {s:'S6',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:"Management des systèmes d'information",ects:3,h:18},
+    {s:'S6',t:'Opcional',n:'Développement durable et RSE',ects:3,h:18},
+    {s:'S6',t:'Opcional',n:'The art of negociation',ects:3,h:18},
+    {s:'S6',t:'Opcional',n:'Lean Start Up',ects:3,h:18},
+    {s:'S6',t:'Opcional',n:'Organizational Behaviour',ects:3,h:18},
+    {s:'S6',t:'Opcional',n:'Power BI',ects:3,h:18},
+  ]},
+  {id:'GP',name:'Gestion de patrimoine — L3',color:'#534AB7',materias:[
+    {s:'S5',t:'Obligatoria',n:'Droit patrimonial 1',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Droit des obligations civiles 1',ects:3,h:18},
+    {s:'S5',t:'Obligatoria',n:'Méthodologie et Droit',ects:3,h:18},
+    {s:'S5',t:'Obligatoria',n:'Grands principes de droit du patrimoine',ects:2,h:12},
+    {s:'S5',t:'Obligatoria',n:'Economie bancaire',ects:3,h:18},
+    {s:'S5',t:'Obligatoria',n:'Stratégie bancaire et gestion privée',ects:3,h:24},
+    {s:'S5',t:'Obligatoria',n:'Institutional investment',ects:3,h:18},
+    {s:'S5',t:'Obligatoria',n:'Comptabilité',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Politiques économiques',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Informatique (Excel)',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Mathématiques pour la finance',ects:3,h:30},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Droit des sociétés',ects:3,h:18},
+    {s:'S6',t:'Obligatoria',n:'Fiscalité du particulier',ects:3,h:30},
+    {s:'S6',t:'Obligatoria',n:'Droit patrimonial 2 - MOOC',ects:4,h:30},
+    {s:'S6',t:'Obligatoria',n:'Droit des sûretés',ects:3,h:18},
+    {s:'S6',t:'Obligatoria',n:'Droit commercial',ects:3,h:18},
+    {s:'S6',t:'Obligatoria',n:'Marchés financiers',ects:3,h:36},
+    {s:'S6',t:'Obligatoria',n:'Analyse financière',ects:3,h:24},
+    {s:'S6',t:'Obligatoria',n:'Informatique VBA',ects:1,h:15},
+    {s:'S6',t:'Obligatoria',n:'Informatique Big Expert',ects:1,h:12},
+    {s:'S6',t:'Obligatoria',n:'Préparation Projet professionnel',ects:1,h:12},
+    {s:'S6',t:'Obligatoria',n:'Techniques de vente',ects:1,h:18},
+    {s:'S6',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+  ]},
+  {id:'ECO',name:'Économie — L3',color:'#3B6D11',materias:[
+    {s:'S5',t:'Obligatoria',n:'Politisation et mouvements sociaux',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:"Sociologie de l'état et de l'action publique",ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:"Méthodes d'enquête pour les sciences sociales",ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Statistiques appliquées aux sciences éco. et sociales',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Analyse micro-économique',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Economie internationale',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S5',t:'Opcional',n:'Économie du développement',ects:4,h:36},
+    {s:'S5',t:'Opcional',n:'Urban ethnography, race and marginality',ects:4,h:36},
+    {s:'S5',t:'Opcional',n:'Islam and the State',ects:4,h:36},
+    {s:'S5',t:'Opcional',n:'Sociologie des controverses',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:"Sociétés politiques comparées et sociologie de l'Europe",ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Politiques sociales',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Sociologie du travail',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:"Sociologie de l'environnement",ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie de la professionnalisation politique',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Macroéconomie',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Economie publique et des politiques Publiques',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Social Network Analysis',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Current issues in british and american politics',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Econométrie',ects:4,h:36},
+    {s:'S6',t:'Opcional',n:'Séminaire de recherche ENS',ects:2,h:18},
+  ]},
+  {id:'AP',name:'Action publique — L3',color:'#993556',materias:[
+    {s:'S5',t:'Obligatoria',n:'Politisation et mouvements sociaux',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:"Sociologie de l'état et de l'action publique",ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:"Méthodes d'enquête pour les sciences sociales",ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Statistiques pour les sciences sociales',ects:4,h:null},
+    {s:'S5',t:'Obligatoria',n:'Droit Public',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:"Echelles de gouvernement : du local à l'Europe",ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:"Sociologie de l'administration",ects:2,h:null},
+    {s:'S5',t:'Opcional',n:'Urban ethnography, race and marginality',ects:4,h:36},
+    {s:'S5',t:'Opcional',n:'Islam and the State',ects:4,h:36},
+    {s:'S5',t:'Opcional',n:'Sociologie du journalisme et des médias',ects:2,h:18},
+    {s:'S5',t:'Opcional',n:'Sociologie des controverses',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:"Sociétés politiques comparées et sociologie de l'Europe",ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Politiques sociales',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Sociologie du travail',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:"Sociologie de l'environnement",ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie de la professionnalisation politique',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Economie politique',ects:4,h:null},
+    {s:'S6',t:'Obligatoria',n:'Questions contemporaines',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie du droit',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie urbaine',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie de la famille',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Social Network Analysis',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Current issues in british and american politics',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Politique comparée du monde arabe',ects:4,h:36},
+    {s:'S6',t:'Opcional',n:'Séminaire de recherche ENS',ects:2,h:18},
+  ]},
+  {id:'SSP',name:'Sociologie et Science politique — L3',color:'#3B6D11',materias:[
+    {s:'S5',t:'Obligatoria',n:'Statistiques pour les sciences sociales',ects:4,h:null},
+    {s:'S5',t:'Obligatoria',n:"Sociologie de l'éducation",ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Sociologie économique',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:'Rapports sociaux et intersectionnalité',ects:2,h:null},
+    {s:'S5',t:'Obligatoria',n:'Sociologie de la mondialisation',ects:2,h:18},
+    {s:'S5',t:'Obligatoria',n:"Sociologie de l'état et de l'action publique",ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:"Méthodes d'enquête pour les sciences sociales",ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Politisation et mouvements sociaux',ects:4,h:36},
+    {s:'S5',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S5',t:'Opcional',n:'Islam and the State',ects:4,h:36},
+    {s:'S5',t:'Opcional',n:'Readings in Social Sciences',ects:2,h:18},
+    {s:'S5',t:'Opcional',n:'Sociologie du journalisme et des médias',ects:2,h:18},
+    {s:'S5',t:'Opcional',n:'Sociologie des controverses',ects:2,h:18},
+    {s:'S5',t:'Opcional',n:'Urban ethnography, race and marginality',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:"Stage d'enquête collective",ects:4,h:null},
+    {s:'S6',t:'Obligatoria',n:'Sociologie urbaine',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie du droit',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie de la professionnalisation politique',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:"Sociologie de l'environnement",ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:'Sociologie du travail',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Sociologie de la famille',ects:2,h:18},
+    {s:'S6',t:'Obligatoria',n:"Sociétés politiques comparées et sociologie de l'Europe",ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Politiques sociales',ects:4,h:36},
+    {s:'S6',t:'Obligatoria',n:'Anglais',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Social Network Analysis',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Mémoire de recherche du stage de terrain',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Current issues in british and american politics',ects:2,h:18},
+    {s:'S6',t:'Opcional',n:'Politique comparée du monde arabe',ects:4,h:36},
+    {s:'S6',t:'Opcional',n:'Séminaire de recherche ENS',ects:2,h:18},
+  ]},
+  {id:'MA',name:'Mathématiques appliquées — L3',color:'#185FA5',materias:[
+    {s:'S5',t:'Obligatoria',n:'Calcul différentiel et équations différentielles',ects:8,h:78},
+    {s:'S5',t:'Obligatoria',n:'Intégrale de Lebesgue et probabilités',ects:10,h:117},
+    {s:'S5',t:'Obligatoria',n:'Anglais 5',ects:2,h:19},
+    {s:'S5',t:'Opcional',n:'Statistical modelling',ects:6,h:49},
+    {s:'S5',t:'Opcional',n:'Quantum mechanics',ects:6,h:39},
+    {s:'S5',t:'Opcional',n:'Graph algorithms',ects:4,h:36},
+    {s:'S5',t:'Opcional',n:'Algèbre et géométrie',ects:4,h:58},
+    {s:'S5',t:'Opcional',n:'Microéconomie : concurrence imparfaite',ects:4,h:39},
+    {s:'S5',t:'Opcional',n:'Relativité restreinte et générale',ects:4,h:39},
+    {s:'S6',t:'Obligatoria',n:'Analyse fonctionnelle et analyse hilbertienne',ects:6,h:58},
+    {s:'S6',t:'Obligatoria',n:'Calcul différentiel et optimisation numérique',ects:6,h:58},
+    {s:'S6',t:'Obligatoria',n:'Statistique mathématique',ects:4,h:39},
+    {s:'S6',t:'Obligatoria',n:'Anglais 6',ects:2,h:19},
+    {s:'S6',t:'Opcional',n:'Introduction au Machine learning',ects:4,h:36},
+    {s:'S6',t:'Opcional',n:'Programmation linéaire',ects:4,h:36},
+    {s:'S6',t:'Opcional',n:'Analyse complexe',ects:4,h:39},
+    {s:'S6',t:'Opcional',n:'Introduction aux EDP',ects:4,h:39},
+    {s:'S6',t:'Opcional',n:'Produits dérivés et gestion des risques',ects:4,h:39},
+    {s:'S6',t:'Opcional',n:'Théorie des jeux',ects:4,h:39},
+    {s:'S6',t:'Opcional',n:'Physique statistique',ects:4,h:39},
+    {s:'S6',t:'Opcional',n:'Allemand 5&6',ects:4,h:39},
+    {s:'S6',t:'Opcional',n:'Espagnol 5&6',ects:4,h:39},
+  ]},
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+const STORE_KEY = 'dauphine_selector_v1';
+let state = {};
+let openCarreras = new Set();
+let openSems = new Set();
+let activeFilter = 'all';
+
+function loadState() {
+  try { state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e) { state = {}; }
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function key(cid, sem, name) { return `${cid}||${sem}||${name}`; }
+function getStatus(cid, sem, name) { return state[key(cid,sem,name)] || null; }
+function setStatus(cid, sem, name, val) {
+  const k = key(cid,sem,name);
+  if (state[k] === val) { delete state[k]; } else { state[k] = val; }
+  saveState();
+  updateStats();
+  // re-render only stats and visible rows
+  render();
+}
+
+// ── Filter ─────────────────────────────────────────────────────────────────
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+function updateStats() {
+  const counts = {sirve:0, puede:0, chequear:0, descartar:0, sin:0};
+  let total = 0;
+  CARRERAS.forEach(c => c.materias.forEach(m => {
+    total++;
+    const st = getStatus(c.id, m.s, m.n);
+    if (st) counts[st]++; else counts.sin++;
+  }));
+  const sb = document.getElementById('statsbar');
+  sb.innerHTML = `
+    <span class="stat st-sirve">✅ Sirve: ${counts.sirve}</span>
+    <span class="stat st-puede">🔵 Puede servir: ${counts.puede}</span>
+    <span class="stat st-chequear">🟡 Chequear: ${counts.chequear}</span>
+    <span class="stat st-descartar">❌ Descartar: ${counts.descartar}</span>
+    <span class="stat st-sin">— Sin marcar: ${counts.sin} / ${total}</span>`;
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const tree = document.getElementById('tree');
+  tree.innerHTML = '';
+
+  CARRERAS.forEach(c => {
+    // filter materias
+    let mats = c.materias.filter(m => {
+      if (q && !m.n.toLowerCase().includes(q)) return false;
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'sin') return !getStatus(c.id, m.s, m.n);
+      return getStatus(c.id, m.s, m.n) === activeFilter;
+    });
+    if (!mats.length) return;
+
+    const cKey = c.id;
+    const isOpen = openCarreras.has(cKey) || !!q || activeFilter !== 'all';
+
+    const cDiv = document.createElement('div');
+    cDiv.className = 'carrera-node';
+
+    const cH = document.createElement('div');
+    cH.className = 'carrera-header';
+    cH.innerHTML = `<span class="chev${isOpen?' open':''}">▶</span>
+      <span class="cdot" style="background:${c.color}"></span>
+      <span class="cname" style="color:${c.color}">${c.name}</span>
+      <span class="ccount">${mats.length} materias</span>`;
+    cH.onclick = () => { if(openCarreras.has(cKey)) openCarreras.delete(cKey); else openCarreras.add(cKey); render(); };
+
+    const cBody = document.createElement('div');
+    cBody.className = 'cbody' + (isOpen?' open':'');
+
+    const sems = [...new Set(mats.map(m=>m.s))].sort();
+    sems.forEach(sem => {
+      const sMats = mats.filter(m => m.s === sem);
+      const sKey = `${c.id}-${sem}`;
+      const isSemOpen = openSems.has(sKey) || !!q || activeFilter !== 'all';
+
+      const sDiv = document.createElement('div');
+      sDiv.className = 'sem-node';
+
+      const sH = document.createElement('div');
+      sH.className = 'sem-header';
+      const bc = sem==='S5'?'s5b':'s6b';
+      sH.innerHTML = `<span class="chev${isSemOpen?' open':''}">▶</span>
+        <span class="sname"><span class="sbadge ${bc}">${sem}</span></span>
+        <span style="font-size:11px;color:#888">${sMats.length} materias</span>`;
+      sH.onclick = e => { e.stopPropagation(); if(openSems.has(sKey)) openSems.delete(sKey); else openSems.add(sKey); render(); };
+
+      const sBody = document.createElement('div');
+      sBody.className = 'sem-body' + (isSemOpen?' open':'');
+
+      sMats.forEach(m => {
+        const st = getStatus(c.id, sem, m.n);
+        const row = document.createElement('div');
+        row.className = 'mat-row';
+
+        // left-border highlight by status
+        if (st === 'sirve')    row.style.borderLeft = '3px solid #16a34a';
+        else if (st === 'puede')    row.style.borderLeft = '3px solid #0284c7';
+        else if (st === 'chequear') row.style.borderLeft = '3px solid #d97706';
+        else if (st === 'descartar') row.style.borderLeft = '3px solid #dc2626';
+
+        const tbCls = m.t === 'Obligatoria' ? 'tb-obl' : 'tb-opt';
+        const tbLbl = m.t === 'Obligatoria' ? 'Oblig.' : 'Optativa';
+        const hStr = m.h ? `${m.h}h` : '—';
+
+        row.innerHTML = `
+          <div class="mat-name">${m.n}</div>
+          <div class="mat-meta">${m.ects} ECTS · ${hStr}</div>
+          <span class="tbadge ${tbCls}">${tbLbl}</span>
+          <div class="status-sel">
+            <button class="ss-btn ${st==='sirve'?'active-sirve':''}"    title="Sirve"         onclick="event.stopPropagation();setStatus('${c.id}','${sem}',${JSON.stringify(m.n)},'sirve')">✅</button>
+            <button class="ss-btn ${st==='puede'?'active-puede':''}"    title="Puede servir" onclick="event.stopPropagation();setStatus('${c.id}','${sem}',${JSON.stringify(m.n)},'puede')">🔵</button>
+            <button class="ss-btn ${st==='chequear'?'active-chequear':''}" title="Chequear"  onclick="event.stopPropagation();setStatus('${c.id}','${sem}',${JSON.stringify(m.n)},'chequear')">🟡</button>
+            <button class="ss-btn ${st==='descartar'?'active-descartar':''}" title="Descartar" onclick="event.stopPropagation();setStatus('${c.id}','${sem}',${JSON.stringify(m.n)},'descartar')">❌</button>
+          </div>`;
+
+        sBody.appendChild(row);
+      });
+
+      sDiv.appendChild(sH);
+      sDiv.appendChild(sBody);
+      cBody.appendChild(sDiv);
+    });
+
+    cBody.style.paddingBottom = '6px';
+    cDiv.appendChild(cH);
+    cDiv.appendChild(cBody);
+    tree.appendChild(cDiv);
+  });
+
+  updateStats();
+}
+
+// ── Export CSV ─────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Carrera','Semestre','Materia','ECTS','Horas','Tipo','Estado']];
+  CARRERAS.forEach(c => c.materias.forEach(m => {
+    const st = getStatus(c.id, m.s, m.n) || 'Sin marcar';
+    rows.push([c.name, m.s, m.n, m.ects, m.h||'', m.t, st]);
+  }));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = 'materias_dauphine.csv';
+  a.click();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+loadState();
+render();
+</script>
+</body>
+</html>
